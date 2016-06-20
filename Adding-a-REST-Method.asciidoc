@@ -1,0 +1,22 @@
+Features that require the client to "talk" to the server may be implemented as REST methods.  The workflow of a REST method is generally:
+
+1. The caller calls a method on the RESTClient
+2. The RESTClient sends a request to the webservice
+3. The webservice does some processing, and returns a response to the rest client.
+4. The restClient passes the response to the caller via a callback.
+
+The process to add a REST method is as follows:
+
+. Create DTO classes (inside the "shared" project) to encapsulate both the request and response.  These will be subclasses of `BaseRequest` and `BaseResponse` respectively.  These classes should include all of the information that needs to be passed back and forth between the client and the server.
+. Run the `install-shared` ANT task so that the new classes are visible from the client and server projects.
+. Add a method to the `WebService` interface to handle the request.  Generally this will take 2 arguments:
+.. A request object (of the type you just created).
+.. A `Callback<Response>`  object (where `Response` is the response type DTO class you created.
+. Create an implementation of this method in the REST client class.  This is usually one line of code as it just calls the `sendRequest()` method underneath the covers.
+. Implement a single method in the WebService class to handle the new request.
+
+That's it.
+
+=== Example
+
+TODO
