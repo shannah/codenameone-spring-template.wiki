@@ -503,3 +503,9 @@ Steves-iMac:spring-contacts shannah$ ant build-local-android
 This will build the application and send it to the Codename One build server.
 
 It will take a couple of minutes to build, then you can install it on your android device and test it.
+
+==== Where to Go From Here
+
+This app isn't terribly exciting, but it should give you the foundation you need to get started with the Codename One Spring Template.  Once you have a working app, you'll want to link:Deploying-to-a-Production-Server[deploy your app to a production server].  You may also want to enable some more advanced communication features like push and websockets.
+
+More documentation to come.  Let me know what kind of documentation you're interested in.
