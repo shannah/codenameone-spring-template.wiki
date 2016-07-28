@@ -395,8 +395,92 @@ The result will look something like the following in the simulator:
 
 Now that we've proven that our application works running both the client and server on our desktop, we'll proceed to testing the client on an actual device.  When we first tested our app, it was running the server on localhost, and the client was simply connecting to the address "http://localhost:8080/ca-weblite-contacts"  (the default URL that netbeans will deploy the server on).  This address won't work on your device because "localhost" will just point to the device itself - not your computer.  Therefore you'll need to configure the client to connect to the server at an address that can be reached by the client.
 
-If your device is running on the same WiFi network as your PC, then you should be to access the server at a local IP address 
+If your device is running on the same WiFi network as your PC, then you should be to access the server at a local IP address.  The following are some useful tutorials on how to find your computer's private and public IP addresses:
+
+. http://www.howtogeek.com/117371/how-to-find-your-computers-private-public-ip-addresses/[How to find your computer's private and public IP address] (on Windows)
+. http://www.wikihow.com/Find-Your-IP-Address-on-a-Mac[Find your IP Address on a Mac]
 
 
 
+  Firewalls notwithstanding, you just need to find your computer's "private" IP address so that you can connect to it from the device. 
 
+Once you have your computer's IP address, you'll need to enter it into the "client" project's "runtime.local.properties" file.  If this file doesn't exist yet, copy the "runtime.local.properties.sample" file into "runtime.local.properties":
+
+----
+Steves-iMac:spring-contacts shannah$ cd client
+Steves-iMac:client shannah$ cp runtime.local.properties.sample runtime.local.properties
+----
+
+Then open the `runtime.local.properties` file in your preferred editor.
+
+By default, it's contents will be as follows:
+
+----
+BASE_URL=http://localhost:8080/ca-weblite-contacts
+GOOGLE_PROJECT=xxx
+PUSH_TOKEN=xxx
+----
+
+The `BASE_URL` property should point to where your server project is deployed.  You see that the default is a `localhost` address.  You'll need to change it to your computer's network address so that it can be accessed from the device.  
+
+On my machine, the network address is "10.0.1.5", so I'll change my BASE_URL to `http://10.0.1.5:8080/ca-weblite-contacts`.
+
+NOTE: The GOOGLE_PROJECT and PUSH_TOKEN properties you see in the snippet above are used for push notifications.  We'll discuss that later.
+
+
+After your change you'll have 
+
+----
+BASE_URL=http://10.0.1.5:8080/ca-weblite-contacts
+GOOGLE_PROJECT=xxx
+PUSH_TOKEN=xxx
+----
+
+Except you'll have your own computer's address instead of "10.0.1.5".
+
+You can test your address by pointing your web browser to it.  You should see the same Glassfish 404 error page that you received when you went to the localhost address.
+
+===== Building For Android
+
+The easiest platform to test on is Android because it doesn't require any approval from an outside organization (like Apple or Microsoft).  You can just generate a certificate, and go.
+
+See the Codename One developer guide for information on setting up an android development certificate.
+
+After you have set up your certificate in the codename one properties, proceed to build the app using ANT
+
+IMPORTANT:  You need to build the app using the build.xml script in the root directory ("spring-contacts"), not the "client" project.  And you can't simply build it from the IDE menu to build and android project.  The "root" ANT script includes some extra bootstrapping of runtime configuration - such as the location of the server.
+
+From the command line, inside the "spring-contacts" directory:
+
+Run "ant -p" to see all of the available targets:
+
+----
+Steves-iMac:spring-contacts shannah$ ant -p
+Buildfile: /Users/shannah/cn1_files/tutorials/spring-contacts/build.xml
+Codename One Spring Template Build Tasks
+Main targets:
+
+ build-local-android          Builds APK that runs against local server
+ build-local-ios              Builds iOS app that runs against local server
+ build-local-webservice       Build the web service on your local machine.
+ build-production-android     Builds APK that runs against the production server
+ build-production-ios         Builds iOS app that runs against the production server
+ build-production-webservice  Build the web service for the production deployment
+ clean                        Clean all targets
+ configure                    Download dependencies
+ install-shared               Build the shared library and install in both client and server projects.
+ run-local-simulator          Runs mobile app in simulator against local server
+ run-production-simulator     Runs mobile app in simulator against production server
+ setup                        Set up the template
+Default target: configure
+----
+
+In our case, we would like to "build-local-android".  So type:
+
+----
+Steves-iMac:spring-contacts shannah$ ant build-local-android
+----
+
+This will build the application and send it to the Codename One build server.
+
+It will take a couple of minutes to build, then you can install it on your android device and test it.
