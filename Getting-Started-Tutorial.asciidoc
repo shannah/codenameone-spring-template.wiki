@@ -1,5 +1,7 @@
 In this tutorial, we'll create a simple client-server contacts app using the Codename One Spring Template.
 
+You can see the full completed project source [here](https://github.com/shannah/spring-codenameone-contacts-demo)
+
 ==== Step 1: Setup Project
 
 First we'll clone the "codenameone-spring-template" project into a directory we'll call "spring-contacts".
