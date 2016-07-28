@@ -1,0 +1,223 @@
+In this tutorial, we'll create a simple client-server contacts app using the Codename One Spring Template.
+
+==== Step 1: Setup Project
+
+First we'll clone the "codenameone-spring-template" project into a directory we'll call "spring-contacts".
+
+----
+Steves-iMac:tutorials shannah$ git clone https://github.com/shannah/codenameone-spring-template spring-contacts
+Cloning into 'spring-contacts'...
+remote: Counting objects: 183, done.
+remote: Compressing objects: 100% (6/6), done.
+remote: Total 183 (delta 0), reused 0 (delta 0), pack-reused 174
+Receiving objects: 100% (183/183), 4.27 MiB | 1.56 MiB/s, done.
+Resolving deltas: 100% (57/57), done.
+Checking connectivity... done.
+Steves-iMac:tutorials shannah$ cd spring-contacts
+Steves-iMac:spring-contacts shannah$ ls
+README.md			config.properties.sample
+build.xml			server
+client				shared
+----
+
+Next we'll configure the application properties (such as package name, maven artifact name, etc..):
+
+----
+Steves-iMac:spring-contacts shannah$ mv config.properties.sample config.properties
+----
+
+Opening the "config.properties" file in our preferred text editor, we'll make the following changes:
+
+----
+base.package.name=ca.weblite.contacts
+artifact.prefix=ca-weblite-contacts
+base.package.path=ca/weblite/contacts
+----
+
+NOTE: For this tutorial, I'm using the ca.weblite namespace.  You may choose to use your own namespace.
+
+WARNING: The `base.package.path` elements should match the `base.package.name` except it should be in path form rather than dotted form.
+
+Finally, we need to run the "setup" ant task to update our project configuration.
+
+----
+Steves-iMac:tutorials shannah$ ant setup
+----
+
+And when that's done we should run the "install-shared" task to build the "shared" project and copy dependencies into the client and server projects.  This step will need to be repeated every time you make changes inside the "shared" project.
+
+----
+Steves-iMac:tutorials shannah$ ant install-shared
+----
+
+==== Step 2: Shared Code (DTO)
+
+This application will be a simple contact list.  The client will get a list of contacts from the server and display them in a list.  For that we'll use a shared class named "Contact" to pass back and forth between the client and server.
+
+Create a new class named "ca.weblite.contacts.dto.Contact".
+
+NOTE: If you specified a different value for `base.package-name` in your config.properties file, then your class name might be slightly different.  It *must* be located in the `dto` subpackage of your base package name.  E.g. If your base package name is "com.example.myapp", then the Contact class must be inside the "com.example.myapp.dto" package (or subpackages thereof).
+
+[source,java]
+----
+package ca.weblite.contacts.dto;
+
+/**
+ *
+ * @author shannah
+ */
+public class Contact {
+    private long id;
+    private String name;
+    private String email;
+}
+----
+
+NOTE:  The above code is incomplete as we still need to add getters and setters for any property that we want to be able to serialize.  I chose to post the "before" snippet to reiterate how little you need to do to create a POJO that can be passed between client and server.  I will use Netbeans' refactoring feature "Encapsulate fields" to automatically generate the setters and getters for me.
+
+After adding setters and getters, the full class looks like:
+
+[source,java]
+----
+package ca.weblite.contacts.dto;
+
+/**
+ *
+ * @author shannah
+ */
+public class Contact {
+    private long id;
+    private String name;
+    private String email;
+
+    /**
+     * @return the id
+     */
+    public long getId() {
+        return id;
+    }
+
+    /**
+     * @param id the id to set
+     */
+    public void setId(long id) {
+        this.id = id;
+    }
+
+    /**
+     * @return the name
+     */
+    public String getName() {
+        return name;
+    }
+
+    /**
+     * @param name the name to set
+     */
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    /**
+     * @return the email
+     */
+    public String getEmail() {
+        return email;
+    }
+
+    /**
+     * @param email the email to set
+     */
+    public void setEmail(String email) {
+        this.email = email;
+    }
+}
+----
+
+WARNING: DTO objects have certain constraints that must be observed, such as they need to have a no-arg public constructor, and they can only have public properties that can be serialized.  This includes primitives, boxed primitives, dates, strings, lists, maps, other DTO objects, and arrays thereof.
+
+Once we have saved our "Contact" class, we need to run the "install-shared" ant task again to make it available to the client and server projects:
+
+----
+Steves-iMac:tutorials shannah$ ant install-shared
+----
+
+==== Step 3: Server Code
+
+The server project is a Spring Maven project.  It includes a REST service class that provides the access point for our client to communicate with us.  The REST service class is "ca.weblite.contacts.webservice.RESTService".
+
+NOTE: Depending on the "base.package-name" you provided in your configuration, your class may have a different package name.  If you provided `base.package-name=com.example.contacts` in your config.properties, then your REST class will be named "com.example.contacts.webservice.RESTService".
+
+The Bare-bones RESTService class looks like:
+
+[source,java]
+----
+package ca.weblite.contacts.webservice;
+
+import ca.weblite.contacts.dto.UpdateDeviceRequest;
+import ca.weblite.contacts.dto.UpdateDeviceResponse;
+import ca.weblite.contacts.dto.enums.ResponseCode;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.net.URLEncoder;
+
+import java.util.HashMap;
+import java.util.Map;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ *
+ * @author shannah
+ */
+@RestController
+public class RESTService {
+
+
+    // A utility class for representing a location.
+    private class Location {
+        double latitude;
+        double longitude;
+        
+        Location(double latitude, double longitude) {
+            this.latitude = latitude;
+            this.longitude = longitude;
+        }
+    }
+    
+    Map<String,Location> deviceLocations = new HashMap<String,Location>();
+    
+    private boolean sendPush(String[] deviceIds, String message, String type) throws IOException {
+        // ... Some code to perform push...  See Push setup instructions for information
+        // on configuring push.
+    }
+    
+    @RequestMapping(value = "/updateDevice", method = RequestMethod.POST)
+    public UpdateDeviceResponse updateDevice(@RequestBody UpdateDeviceRequest request) {
+        deviceLocations.put(request.getDeviceId(), new Location(request.getLatitude(), request.getLongitude()));
+        UpdateDeviceResponse response = new UpdateDeviceResponse();
+
+        response.setCode(ResponseCode.OK);
+        response.setMessage("Device location updated");
+
+        return response;
+    }
+   
+}
+
+----
+
+This class includes a `sendPush()` method that we'll learn to use later, and an `updateDevice` method that can be used for the client device to "phone home" and let the server know its location.
+
+**Returning Contacts**:
+
+
+
+==== Step 4: Client Code
+
