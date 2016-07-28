@@ -58,7 +58,11 @@ Create a new class named "ca.weblite.contacts.dto.Contact".
 
 NOTE: If you specified a different value for `base.package-name` in your config.properties file, then your class name might be slightly different.  It *must* be located in the `dto` subpackage of your base package name.  E.g. If your base package name is "com.example.myapp", then the Contact class must be inside the "com.example.myapp.dto" package (or subpackages thereof).
 
+The "New Class" dialog in Netbeans:
+
 image::img/contacts-new-class.png[New class dialog in Netbeans]
+
+The Basic source:
 
 [source,java]
 ----
@@ -76,6 +80,14 @@ public class Contact {
 ----
 
 NOTE:  The above code is incomplete as we still need to add getters and setters for any property that we want to be able to serialize.  I chose to post the "before" snippet to reiterate how little you need to do to create a POJO that can be passed between client and server.  I will use Netbeans' refactoring feature "Encapsulate fields" to automatically generate the setters and getters for me.
+
+We add setters and getters by selecting any of the properties in the source code, right click and then select "Refactor" > "Encapsulate Fields" from the contextual menu:
+
+image::img/contacts-encapsulate.png[Encapsulate fields]
+
+Then select all of the fields in the dialog and hit enter.
+
+image::img/contacts-encapsulate-dialog.png[Encapsulate dialog]
 
 After adding setters and getters, the full class looks like:
 
@@ -269,6 +281,8 @@ That's all the code we need for our web service.  Now for the client code.
 
 Open the client project in NetBeans, and take a look at the file structure:
 
+image::img/contacts-client-project-structure.png[Client project structure]
+
 The bare-bones application just starts up and displays the "ca.weblite.contacts.views.MainForm" form.  This is just a blank form to start with, so we're going to change it so that it loads the contacts from the server, and displays them in a list.
 
 Right now our form looks like 
@@ -403,8 +417,7 @@ If your device is running on the same WiFi network as your PC, then you should b
 . http://www.wikihow.com/Find-Your-IP-Address-on-a-Mac[Find your IP Address on a Mac]
 
 
-
-  Firewalls notwithstanding, you just need to find your computer's "private" IP address so that you can connect to it from the device. 
+Firewalls notwithstanding, you just need to find your computer's "private" IP address so that you can connect to it from the device. 
 
 Once you have your computer's IP address, you'll need to enter it into the "client" project's "runtime.local.properties" file.  If this file doesn't exist yet, copy the "runtime.local.properties.sample" file into "runtime.local.properties":
 
@@ -425,7 +438,9 @@ PUSH_TOKEN=xxx
 
 The `BASE_URL` property should point to where your server project is deployed.  You see that the default is a `localhost` address.  You'll need to change it to your computer's network address so that it can be accessed from the device.  
 
-On my machine, the network address is "10.0.1.5", so I'll change my BASE_URL to `http://10.0.1.5:8080/ca-weblite-contacts`.
+image::img/contacts-ip-address.png[Local IP Address]
+
+As I can see from my network settings, on my machine, the network address is "10.0.1.5", so I'll change my BASE_URL to `http://10.0.1.5:8080/ca-weblite-contacts`.
 
 NOTE: The GOOGLE_PROJECT and PUSH_TOKEN properties you see in the snippet above are used for push notifications.  We'll discuss that later.
 
