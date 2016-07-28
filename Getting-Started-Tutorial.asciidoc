@@ -58,7 +58,7 @@ Create a new class named "ca.weblite.contacts.dto.Contact".
 
 NOTE: If you specified a different value for `base.package-name` in your config.properties file, then your class name might be slightly different.  It *must* be located in the `dto` subpackage of your base package name.  E.g. If your base package name is "com.example.myapp", then the Contact class must be inside the "com.example.myapp.dto" package (or subpackages thereof).
 
-img::/img/contacts-new-class.png[New class dialog in Netbeans]
+image::img/contacts-new-class.png[New class dialog in Netbeans]
 
 [source,java]
 ----
