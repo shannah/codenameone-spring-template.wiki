@@ -217,7 +217,186 @@ This class includes a `sendPush()` method that we'll learn to use later, and an 
 
 **Returning Contacts**:
 
+For the purposes of this tutorial, we're just going to store our contacts inside an ArrayList.  In a real application we'd probably store them in a database of some kind.
 
+Adding a web service access point in Spring is really easy.  Simple add a method, and include a few annotations mark it as a web service.  We'll add an access point at the url "/getContacts".  The code is as follows:
+
+[source,java]
+----
+    private List<Contact> getContacts() {
+        if (contacts == null) {
+            contacts = new ArrayList<Contact>();
+            contacts.add(createContact("Jack Bauer", "jbauer@ctu.us"));
+            contacts.add(createContact("Jack Ryan", "jryan@cia.gov"));
+            contacts.add(createContact("Jason Bourne", "jbourne@hotmail.com"));
+            contacts.add(createContact("Han Solo", "hsolo@empire.net"));
+            contacts.add(createContact("John McLane", "jmclane@nakatomi.net"));
+        }
+        return contacts;
+    }
+    
+    private Contact createContact(String name, String email) {
+        Contact out = new Contact();
+        out.setName(name);
+        out.setEmail(email);
+        return out;
+    }
+    
+    @RequestMapping(value = "/getContacts", method = RequestMethod.POST)
+    public BaseResponse getContacts(@RequestBody BaseRequest request) {
+        BaseResponse res = new BaseResponse();
+        HashMap responseData = new HashMap();
+        responseData.put("contacts", getContacts());
+        res.setResponseData(responseData);
+        res.setCode(ResponseCode.OK);
+        return res;
+    }
+----
+
+The code snippet above includes some helper methods for creating contact objects, but the method of interest here is the last one, as it provides the HTTP access point.
+
+Some things to notice here:
+
+. The `@RequestMapping` annotation marks this method as a web service so that it will respond to HTTP requests for the "/getContacts" url.  The `method` attribute says that we only want to respond to POST requests.
+. It returns a `BaseResponse` object.  For our client-server app, all web services must return either a `BaseResponse` or a subclass of `BaseResponse`.
+. It takes a single `BaseRequest` object as an argument.  For our client-server app, all web services must take either a `BaseRequest` or a subclass of `BaseRequest` as its single parameter.  This argument must include the `@RequestBody` annotation.
+
+That's all the code we need for our web service.  Now for the client code.
 
 ==== Step 4: Client Code
+
+Open the client project in NetBeans, and take a look at the file structure:
+
+The bare-bones application just starts up and displays the "ca.weblite.contacts.views.MainForm" form.  This is just a blank form to start with, so we're going to change it so that it loads the contacts from the server, and displays them in a list.
+
+Right now our form looks like 
+
+[source,java]
+----
+package ca.weblite.contacts.views;
+
+import com.codename1.ui.Form;
+
+/**
+ *
+ * @author shannah
+ */
+public class MainForm extends Form {
+   public MainForm() {
+        super("My Application");
+        
+    }
+   
+}
+
+----
+
+
+We're going to provide it with a list of `Contact` objects, which it will display as a sort of list.
+
+A basic implementation of this form, which includes a list of contacts, and a "Refresh" button, looks like:
+
+[source,java]
+----
+package ca.weblite.contacts.views;
+
+import ca.weblite.contacts.dto.BaseRequest;
+import ca.weblite.contacts.dto.BaseResponse;
+import ca.weblite.contacts.dto.Contact;
+import ca.weblite.contacts.services.RESTClient;
+import com.codename1.components.ToastBar;
+import com.codename1.io.Log;
+import com.codename1.ui.Button;
+import com.codename1.ui.Container;
+import com.codename1.ui.Display;
+import com.codename1.ui.Form;
+import com.codename1.ui.Label;
+import com.codename1.ui.layouts.BorderLayout;
+import com.codename1.ui.layouts.BoxLayout;
+import com.codename1.util.Callback;
+import java.util.List;
+
+/**
+ *
+ * @author shannah
+ */
+public class MainForm extends Form {
+    
+    
+    private List<Contact> contacts;
+    private Container contactsContainer;
+    
+    public MainForm() {
+        super("My Application");
+        contactsContainer = BoxLayout.encloseY(new Label("Loading..."));
+        setLayout(new BorderLayout());
+        addComponent(BorderLayout.CENTER, contactsContainer);
+        Button refresh = new Button("Refresh Contacts");
+        refresh.addActionListener(e->{
+            refreshContacts();
+        });
+        
+        Display.getInstance().callSerially(()->{refreshContacts();});
+        
+    }
+   
+    private void update() {
+        contactsContainer.removeAll();
+        if (contacts != null) {
+            for (Contact c : contacts) {
+                contactsContainer.add(new Label(c.getName()));
+            }
+            
+        }
+        revalidate();
+    }
+    
+    
+    private void refreshContacts() {
+        RESTClient client = new RESTClient();
+        
+        client.sendRequest("/getContacts", new BaseRequest(), new Callback<BaseResponse>() {
+
+            @Override
+            public void onSucess(BaseResponse value) {
+                contacts = (List<Contact>)value.getResponseData().get("contacts");
+                update();
+            }
+
+            @Override
+            public void onError(Object sender, Throwable err, int errorCode, String errorMessage) {
+                ToastBar.showErrorMessage(errorMessage);
+                Log.e(err);
+            }
+            
+        });
+    }
+}
+
+----
+
+This is mostly just a basic form.  Pay special attention to the `refresh()` method which calls the webservice that we created on the server.
+
+==== Step 5: Testing the Application in Simulator
+
+Now that our code is complete, let's test out our app.
+
+First we need to start the server.  With any file from the server project opened in NetBeans, you should be able to just click "Run", and it will prompt you to choose a deployment server.  I generally just use the GlassFish 4.1 server that is bundled with Netbeans.  And select "Remember Permanently".
+
+This will package your application as a .war file.
+
+NOTE:  This step will open your app's index.html file in your local web browser which will show you a 404 error.  Don't worry about this.  We don't have an index.html file, so this 404 error is correct.  
+
+Now proceed over to the client app, and run that from Netbeans also.
+
+The result will look something like the following in the simulator:
+
+==== Step 6 : Testing the Application On Device
+
+Now that we've proven that our application works running both the client and server on our desktop, we'll proceed to testing the client on an actual device.  When we first tested our app, it was running the server on localhost, and the client was simply connecting to the address "http://localhost:8080/ca-weblite-contacts"  (the default URL that netbeans will deploy the server on).  This address won't work on your device because "localhost" will just point to the device itself - not your computer.  Therefore you'll need to configure the client to connect to the server at an address that can be reached by the client.
+
+If your device is running on the same WiFi network as your PC, then you should be to access the server at a local IP address 
+
+
+
 
