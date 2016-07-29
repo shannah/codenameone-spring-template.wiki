@@ -4,53 +4,34 @@ You can see the full completed project source https://github.com/shannah/spring-
 
 ==== Step 1: Setup Project
 
-First we'll clone the "codenameone-spring-template" project into a directory we'll call "spring-contacts".
+Before we begin, ensure that you have http://yeoman.io/[Yeoman], https://ant.apache.org/bindownload.cgi[Ant], and https://git-scm.com/downloads[Git] installed in your command-line environment's PATH.
+
+We will generate our project into a directory named "spring-contacts" with this command:
 
 ----
-Steves-iMac:tutorials shannah$ git clone https://github.com/shannah/codenameone-spring-template spring-contacts
-Cloning into 'spring-contacts'...
-remote: Counting objects: 183, done.
-remote: Compressing objects: 100% (6/6), done.
-remote: Total 183 (delta 0), reused 0 (delta 0), pack-reused 174
-Receiving objects: 100% (183/183), 4.27 MiB | 1.56 MiB/s, done.
-Resolving deltas: 100% (57/57), done.
-Checking connectivity... done.
-Steves-iMac:tutorials shannah$ cd spring-contacts
+$ yo cn1-spring-app spring-contacts
+----
+
+You'll then be prompted to enter the base app package.  For the base app package I'm going to use "ca.weblite.contacts"
+
+? Base app package (com.example.myapp): ca.weblite.contacts
+
+Hit enter, sit back and let the magic happen.  It will download this repository, and set up your application to that you're ready to go.
+
+Once the setup is complete, you can take a look inside the spring-contacts directory to see what gets generated.  
+
+----
+Steves-iMac:test1 shannah$ cd spring-contacts/
 Steves-iMac:spring-contacts shannah$ ls
-README.md			config.properties.sample
-build.xml			server
-client				shared
+README.md		config.done.properties	shared
+build.xml		config.properties
+client			server
 ----
 
-Next we'll configure the application properties (such as package name, maven artifact name, etc..):
-
-----
-Steves-iMac:spring-contacts shannah$ mv config.properties.sample config.properties
-----
-
-Opening the "config.properties" file in our preferred text editor, we'll make the following changes:
-
-----
-base.package.name=ca.weblite.contacts
-artifact.prefix=ca-weblite-contacts
-base.package.path=ca/weblite/contacts
-----
-
-NOTE: For this tutorial, I'm using the ca.weblite namespace.  You may choose to use your own namespace.
-
-WARNING: The `base.package.path` elements should match the `base.package.name` except it should be in path form rather than dotted form.
-
-Finally, we need to run the "setup" ant task to update our project configuration.
-
-----
-Steves-iMac:tutorials shannah$ ant setup
-----
-
-And when that's done we should run the "install-shared" task to build the "shared" project and copy dependencies into the client and server projects.  This step will need to be repeated every time you make changes inside the "shared" project.
-
-----
-Steves-iMac:tutorials shannah$ ant install-shared
-----
+. **build.xml** - Includes ant build targets for doing useful things in the project - like building war files, Android apps, iOS, apps, etc..
+. **client** - Codename One Netbeans Project for the client mobile app.  This will allow you to build a native mobile app for Android, iOS, and many other platforms.
+. **server** - A Spring Maven project used for the server side of our mobile app.  
+. **shared** - A Netbeans java project for your shared (DTO) classes that need to be used in both the client and server projects.
 
 ==== Step 2: Shared Code (DTO)
 
