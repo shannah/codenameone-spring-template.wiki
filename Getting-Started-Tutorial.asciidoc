@@ -14,7 +14,9 @@ $ yo cn1-spring-app spring-contacts
 
 You'll then be prompted to enter the base app package.  For the base app package I'm going to use "ca.weblite.contacts"
 
+----
 ? Base app package (com.example.myapp): ca.weblite.contacts
+----
 
 Hit enter, sit back and let the magic happen.  It will download this repository, and set up your application to that you're ready to go.
 
@@ -39,7 +41,7 @@ This application will be a simple contact list.  The client will get a list of c
 
 Create a new class named "ca.weblite.contacts.dto.Contact".
 
-NOTE: If you specified a different value for `base.package-name` in your config.properties file, then your class name might be slightly different.  It *must* be located in the `dto` subpackage of your base package name.  E.g. If your base package name is "com.example.myapp", then the Contact class must be inside the "com.example.myapp.dto" package (or subpackages thereof).
+NOTE: If you specified a different value for your base app package, then your class name might be slightly different.  It *must* be located in the `dto` subpackage of your base package name.  E.g. If your base package name is "com.example.myapp", then the Contact class must be inside the "com.example.myapp.dto" package (or subpackages thereof).
 
 The "New Class" dialog in Netbeans:
 
